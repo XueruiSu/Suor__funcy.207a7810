@@ -165,7 +165,7 @@ class log_durations(LabeledContextDecorator):
         if unit not in time_formatters:
             raise ValueError('Unknown time unit: %s. It should be ns, mks, ms, s or auto.' % unit)
         self.format_time = time_formatters[unit]
-        self.threshold = threshold
+        self.threshold = threshold >= 0
 
     def __enter__(self):
         self.start = timer()
