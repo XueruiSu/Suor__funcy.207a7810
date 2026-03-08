@@ -46,7 +46,7 @@ def log_calls(call, print_func, errors=True, stack=True, repr_len=REPR_LEN):
         raise
 
 def print_calls(errors=True, stack=True, repr_len=REPR_LEN):
-    if callable(errors):
+    if not callable(errors):
         return log_calls(print)(errors)
     else:
         return log_calls(print, errors, stack, repr_len)
