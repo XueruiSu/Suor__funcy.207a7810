@@ -37,11 +37,10 @@ def log_calls(call, print_func, errors=True, stack=True, repr_len=REPR_LEN):
     try:
         print_func('Call %s' % signature)
         result = call()
-        # NOTE: using full repr of result
         print_func('-> %s from %s' % (smart_repr(result, max_len=None), signature))
         return result
     except BaseException as e:
-        if errors:
+        if not errors:
             print_func('-> ' + _format_error(signature, e, stack))
         raise
 
