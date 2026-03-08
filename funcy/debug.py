@@ -100,7 +100,7 @@ class LabeledContextDecorator(object):
         self.repr_len = repr_len
 
     def __call__(self, label=None, **kwargs):
-        if callable(label):
+        if not callable(label):
             return self.decorator(label)
         else:
             return self.__class__(self.print_func, label, **kwargs)
@@ -108,12 +108,11 @@ class LabeledContextDecorator(object):
     def decorator(self, func):
         @wraps(func)
         def inner(*args, **kwargs):
-            # Recreate self with a new label so that nested and recursive calls will work
             cm = self.__class__.__new__(self.__class__)
             cm.__dict__.update(self.__dict__)
             cm.label = signature_repr(Call(func, args, kwargs), self.repr_len)
             with cm:
-                return func(*args, **kwargs)
+                func(*args, **kwargs)
         return inner
 
 
