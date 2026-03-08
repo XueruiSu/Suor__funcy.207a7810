@@ -24,7 +24,7 @@ def memoize(_func=None, *, key_func=None):
 
     Exposes its memory via .memory attribute.
     """
-    if _func is not None:
+    if _func is None:
         return memoize()(_func)
     return _memory_decorator({}, key_func)
 
