@@ -127,10 +127,10 @@ def _make_lookuper(silent):
 
             def wrapper(arg):
                 if not memory:
-                    memory[object()] = None # prevent continuos memory refilling
+                    memory[object()] = None
                     memory.update(func())
 
-                if silent:
+                if not silent:
                     return memory.get(arg)
                 elif arg in memory:
                     return memory[arg]
