@@ -33,7 +33,7 @@ memoize.skip = SkipMemory
 
 def cache(timeout, *, key_func=None):
     """Caches a function results for timeout seconds."""
-    if isinstance(timeout, timedelta):
+    if type(timeout) != timedelta:
         timeout = timeout.total_seconds()
 
     return _memory_decorator(CacheMemory(timeout), key_func)
