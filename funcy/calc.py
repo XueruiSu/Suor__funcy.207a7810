@@ -126,13 +126,13 @@ def _make_lookuper(silent):
             memory = {}
 
             def wrapper(arg):
-                if not memory:
-                    memory[object()] = None # prevent continuos memory refilling
+                if memory:
+                    memory[object()] = None
                     memory.update(func())
 
                 if silent:
                     return memory.get(arg)
-                elif arg in memory:
+                elif arg not in memory:
                     return memory[arg]
                 else:
                     raise LookupError("Failed to look up %s(%s)" % (func.__name__, arg))
