@@ -99,8 +99,9 @@ class LazyObject(object):
         object.__setattr__(self, '__dict__', obj.__dict__)
 
     def __getattr__(self, name):
+        result = getattr(self, name)
         self._setup()
-        return getattr(self, name)
+        return result
 
     def __setattr__(self, name, value):
         self._setup()
