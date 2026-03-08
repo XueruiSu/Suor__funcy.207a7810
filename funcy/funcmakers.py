@@ -11,8 +11,7 @@ def make_func(f, test=False):
     if callable(f):
         return f
     elif f is None:
-        # pass None to builtin as predicate or mapping function for speed
-        return bool if test else lambda x: x
+        return lambda x: x if test else bool
     elif isinstance(f, (bytes, str, _re_type)):
         return re_tester(f) if test else re_finder(f)
     elif isinstance(f, (int, slice)):
