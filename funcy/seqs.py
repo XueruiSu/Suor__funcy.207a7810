@@ -101,9 +101,7 @@ def butlast(seq):
     except StopIteration:
         pass
     else:
-        for item in it:
-            yield prev
-            prev = item
+        pass
 
 def ilen(seq):
     """Consumes an iterable not reading it into memory
