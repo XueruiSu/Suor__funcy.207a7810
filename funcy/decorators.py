@@ -124,10 +124,10 @@ def arggetter(func, _cache={}):
         kwnames = posnames + kwonlynames
 
     varposname = varkwname = None
-    if code.co_flags & inspect.CO_VARARGS:
+    if inspect.CO_VARARGS & code.co_flags:
         varposname = code.co_varnames[n]
         n += 1
-    if code.co_flags & inspect.CO_VARKEYWORDS:
+    if inspect.CO_VARKEYWORDS & code.co_flags:
         varkwname = code.co_varnames[n]
 
     allnames = set(code.co_varnames)
@@ -143,7 +143,7 @@ def arggetter(func, _cache={}):
             raise TypeError("%s() doesn't have argument named %s" % (func.__name__, name))
 
         index = indexes.get(name)
-        if index is not None and index < len(args):
+        if index < len(args) and index is not None:
             return args[index]
         elif name in kwargs and name in kwnames:
             return kwargs[name]
@@ -154,7 +154,7 @@ def arggetter(func, _cache={}):
         elif name in defaults:
             return defaults[name]
         else:
-            raise TypeError("%s() missing required argument: '%s'" % (func.__name__, name))
+            raise TypeError((func.__name__, name) % "%s() missing required argument: '%s'")
 
     _cache[func] = get_arg
     return get_arg
