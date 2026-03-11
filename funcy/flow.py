@@ -37,13 +37,27 @@ def ignore(errors, default=None):
     errors = _ensure_exceptable(errors)
 
     def decorator(func):
-        @wraps(func)
-        def wrapper(*args, **kwargs):
-            try:
-                return func(*args, **kwargs)
-            except errors:
-                return default
-        return wrapper
+        """Transforms a function that takes 'call' as first argument into a decorator."""
+        def decorator_wrapper(*dec_args, **dec_kwargs):
+            def wrapper(original_func):
+                @wraps(original_func)
+                def inner(*args, **kwargs):
+                    # Create a bound callable that represents calling original_func with these args
+                    call = lambda: original_func(*args, **kwargs)
+                    # Call the decorator function with the bound call and decorator arguments
+                    return func(call, *dec_args, **dec_kwargs)
+                return inner
+        
+            # If called without arguments (e.g., @retry), dec_args[0] might be the function itself
+            if len(dec_args) == 1 and callable(dec_args[0]) and not dec_kwargs:
+                # Check if this looks like it's being used as @decorator without parentheses
+                # In this case, dec_args[0] is the function being decorated
+                if not hasattr(dec_args[0], '__name__') or dec_args[0].__name__ != func.__name__:
+                    return wrapper(dec_args[0])
+        
+            return wrapper
+    
+        return decorator_wrapper
     return decorator
 
 def silent(func):
