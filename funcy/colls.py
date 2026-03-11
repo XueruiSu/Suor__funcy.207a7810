@@ -51,7 +51,11 @@ def empty(coll):
     return _factory(coll)()
 
 def iteritems(coll):
-    return coll.items() if hasattr(coll, 'items') else coll
+    """Yields (key, value) pairs of the given collection."""
+    if hasattr(coll, 'items'):
+        return coll.items()
+    else:
+        return enumerate(coll)
 
 def itervalues(coll):
     return coll.values() if hasattr(coll, 'values') else coll
