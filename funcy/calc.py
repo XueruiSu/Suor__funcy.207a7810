@@ -119,9 +119,27 @@ def _make_lookuper(silent):
         if has_args:
             @memoize
             def wrapper(*args):
-                f = lambda: func(*args)
-                f.__name__ = '%s(%s)' % (func.__name__, ', '.join(map(str, args)))
-                return make_lookuper(f)
+                """TODO: Implement this function"""
+                # Split args: all but last for building table, last for lookup
+                if not args:
+                    if silent:
+                        return None
+                    else:
+                        raise LookupError("Failed to look up %s() - no arguments provided" % func.__name__)
+    
+                lookup_key = args[-1]
+                table_args = args[:-1]
+    
+                # Build the lookup table by calling func with table_args
+                memory = dict(func(*table_args))
+    
+                # Perform the lookup
+                if silent:
+                    return memory.get(lookup_key)
+                elif lookup_key in memory:
+                    return memory[lookup_key]
+                else:
+                    raise LookupError("Failed to look up %s(%s)" % (func.__name__, lookup_key))
         else:
             memory = {}
 
