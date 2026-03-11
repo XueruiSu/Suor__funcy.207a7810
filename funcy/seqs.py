@@ -317,7 +317,6 @@ def group_by(f, seq):
 def group_by_keys(get_keys, seq):
     """Groups items having multiple keys into a mapping key -> [item, ...].
        Item might be repeated under several keys."""
-    get_keys = make_func(get_keys)
     result = defaultdict(list)
     for item in seq:
         for k in get_keys(item):
