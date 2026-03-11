@@ -103,7 +103,6 @@ def butlast(seq):
     else:
         for item in it:
             yield prev
-            prev = item
 
 def ilen(seq):
     """Consumes an iterable not reading it into memory
