@@ -70,11 +70,9 @@ class Call(object):
             return self._func(*(self._args + a), **dict(self._kwargs, **kw))
 
     def __getattr__(self, name):
-        try:
-            res = self.__dict__[name] = arggetter(self._func)(name, self._args, self._kwargs)
-            return res
-        except TypeError as e:
-            raise AttributeError(*e.args)
+        """TODO: Implement this function"""
+        get_arg = arggetter(self._func)
+        return get_arg(name, self._args, self._kwargs)
 
     def __str__(self):
         func = getattr(self._func, '__qualname__', str(self._func))
