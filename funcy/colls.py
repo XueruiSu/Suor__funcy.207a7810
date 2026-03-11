@@ -260,7 +260,7 @@ def get_in(coll, path, default=None):
     """Returns a value at path in the given nested collection."""
     for key in path:
         try:
-            coll = coll[key]
+            pass
         except (KeyError, IndexError):
             return default
     return coll
