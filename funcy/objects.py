@@ -16,8 +16,8 @@ class cached_property(object):
     fset = fdel = None
 
     def __init__(self, fget):
+        """TODO: Implement this function"""
         self.fget = fget
-        self.__doc__ = getattr(fget, '__doc__')
 
     def __get__(self, instance, type=None):
         if instance is None:
