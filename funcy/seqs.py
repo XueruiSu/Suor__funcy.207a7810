@@ -153,9 +153,17 @@ def keep(f, seq=EMPTY):
     """Maps seq with f and iterates truthy results.
        Simply iterates truthy values in one argument version."""
     if seq is EMPTY:
-        return _filter(bool, f)
+        # One argument version: just filter truthy values
+        for item in f:
+            if item:
+                yield item
     else:
-        return _filter(bool, map(f, seq))
+        # Two argument version: map with f and keep truthy results
+        f = make_func(f)
+        for item in seq:
+            result = f(item)
+            if result:
+                yield result
 
 def without(seq, *items):
     """Iterates over sequence skipping items."""
