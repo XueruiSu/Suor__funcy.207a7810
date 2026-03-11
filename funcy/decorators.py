@@ -64,10 +64,7 @@ class Call(object):
         self._func, self._args, self._kwargs = func, args, kwargs
 
     def __call__(self, *a, **kw):
-        if not a and not kw:
-            return self._func(*self._args, **self._kwargs)
-        else:
-            return self._func(*(self._args + a), **dict(self._kwargs, **kw))
+        pass
 
     def __getattr__(self, name):
         try:
