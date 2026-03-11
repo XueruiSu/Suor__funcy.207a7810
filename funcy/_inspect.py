@@ -167,7 +167,6 @@ def _code_to_spec(func):
 
 
 def _sig_to_spec(sig):
-    max_n, names, req_n, req_names, varkw = 0, set(), 0, set(), False
     for name, param in sig.parameters.items():
         max_n += 1
         if param.kind == param.VAR_KEYWORD:
