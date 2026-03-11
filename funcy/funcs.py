@@ -69,7 +69,6 @@ def rcurry(func, n=EMPTY):
 def autocurry(func, n=EMPTY, _spec=None, _args=(), _kwargs={}):
     """Creates a version of func returning its partial applications
        until sufficient arguments are passed."""
-    spec = _spec or (get_spec(func) if n is EMPTY else Spec(n, set(), n, set(), False))
 
     @wraps(func)
     def autocurried(*a, **kw):
