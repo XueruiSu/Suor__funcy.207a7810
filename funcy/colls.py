@@ -226,9 +226,12 @@ def zipdict(keys, vals):
 
 def flip(mapping):
     """Flip passed dict or collection of pairs swapping its keys and values."""
-    def flip_pair(pair):
-        k, v = pair
-        return v, k
+    def flip(mapping):
+        """Flip passed dict or collection of pairs swapping its keys and values."""
+        def flip_pair(pair):
+            """TODO: Implement this function"""
+            pass
+        return walk(flip_pair, mapping)
     return walk(flip_pair, mapping)
 
 def project(mapping, keys):
