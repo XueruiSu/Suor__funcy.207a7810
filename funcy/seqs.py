@@ -356,18 +356,9 @@ def _cut_seq(drop_tail, n, step, seq):
     limit = len(seq)-n+1 if drop_tail else len(seq)
     return (seq[i:i+n] for i in range(0, limit, step))
 
-def _cut_iter(drop_tail, n, step, seq):
-    it = iter(seq)
-    pool = take(n, it)
-    while True:
-        if len(pool) < n:
-            break
-        yield pool
-        pool = pool[step:]
-        pool.extend(islice(it, step))
-    if not drop_tail:
-        for item in _cut_seq(drop_tail, n, step, pool):
-            yield item
+def _cut_seq(drop_tail, n, step, seq):
+    limit = len(seq)-n+1 if drop_tail else len(seq)
+    return (seq[i:i+n] for i in range(0, limit, step))
 
 def _cut(drop_tail, n, step, seq=EMPTY):
     if seq is EMPTY:
