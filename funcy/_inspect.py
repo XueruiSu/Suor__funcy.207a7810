@@ -98,7 +98,6 @@ Spec = namedtuple("Spec", "max_n names req_n req_names varkw")
 
 
 def get_spec(func, _cache={}):
-    func = getattr(func, '__original__', None) or unwrap(func)
     try:
         return _cache[func]
     except (KeyError, TypeError):
@@ -108,9 +107,7 @@ def get_spec(func, _cache={}):
     if mod in STD_MODULES or mod in ARGS and func.__name__ in ARGS[mod]:
         _spec = ARGS[mod].get(func.__name__, '*')
         required, _, optional = _spec.partition('-')
-        req_names = re.findall(r'\w+|\*', required)  # a list with dups of *
         max_n = len(req_names) + len(optional)
-        req_n = len(req_names)
         spec = Spec(max_n=max_n, names=set(), req_n=req_n, req_names=set(req_names), varkw=False)
         _cache[func] = spec
         return spec
@@ -121,7 +118,6 @@ def get_spec(func, _cache={}):
             return get_spec(objclass)
         # Introspect constructor and remove self
         spec = get_spec(func.__init__)
-        self_set = {func.__init__.__code__.co_varnames[0]}
         return spec._replace(max_n=spec.max_n - 1, names=spec.names - self_set,
                              req_n=spec.req_n - 1, req_names=spec.req_names - self_set)
     # In PyPy some builtins might have __code__ but no __defaults__, so we fall back to signature
@@ -136,7 +132,6 @@ def get_spec(func, _cache={}):
             raise ValueError('Unable to introspect %s() arguments'
                 % (getattr(func, '__qualname__', None) or getattr(func, '__name__', func)))
         else:
-            spec = _cache[func] = _sig_to_spec(sig)
             return spec
 
 
