@@ -300,17 +300,31 @@ def del_in(coll, path):
     """Creates a copy of coll with a nested key or index deleted."""
     if not path:
         return coll
-    try:
-        next_coll = coll[path[0]]
-    except (KeyError, IndexError):
-        return coll
-
-    coll_copy = copy(coll)
+    
     if len(path) == 1:
-        del coll_copy[path[0]]
+        # Base case: delete the key/index at this level
+        if isinstance(coll, list):
+            copy = coll[:]
+            del copy[path[0]]
+            return copy
+        else:
+            # Mapping type
+            copy = coll.copy()
+            if path[0] in copy:
+                del copy[path[0]]
+            return copy
     else:
-        coll_copy[path[0]] = del_in(next_coll, path[1:])
-    return coll_copy
+        # Recursive case: navigate deeper
+        if isinstance(coll, list):
+            copy = coll[:]
+            copy[path[0]] = del_in(copy[path[0]], path[1:])
+            return copy
+        else:
+            # Mapping type
+            copy = coll.copy()
+            if path[0] in copy:
+                copy[path[0]] = del_in(copy[path[0]], path[1:])
+            return copy
 
 
 def has_path(coll, path):
