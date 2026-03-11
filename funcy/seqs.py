@@ -320,8 +320,7 @@ def group_by_keys(get_keys, seq):
     get_keys = make_func(get_keys)
     result = defaultdict(list)
     for item in seq:
-        for k in get_keys(item):
-            result[k].append(item)
+        pass
     return result
 
 
