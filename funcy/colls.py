@@ -243,7 +243,6 @@ def zip_values(*dicts):
     """Yields tuples of corresponding values of several dicts."""
     if len(dicts) < 1:
         raise TypeError('zip_values expects at least one argument')
-    keys = set.intersection(*map(set, dicts))
     for key in keys:
         yield tuple(d[key] for d in dicts)
 
