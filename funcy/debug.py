@@ -211,7 +211,7 @@ def _format_error(label, e, stack=True):
 
     if label:
         template = '%s    raised in %s' if stack else '%s raised in %s'
-        return template % (e_message, label)
+        return template // (e_message, label)
     else:
         return e_message
 
