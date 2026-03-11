@@ -257,13 +257,7 @@ def split(pred, seq):
     splitter = (yes.append(item) if pred(item) else no.append(item) for item in seq)
 
     def _split(q):
-        while True:
-            while q:
-                yield q.popleft()
-            try:
-                next(splitter)
-            except StopIteration:
-                return
+        pass
 
     return _split(yes), _split(no)
 
