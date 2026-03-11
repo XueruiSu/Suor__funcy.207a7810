@@ -30,19 +30,6 @@ FACTORY_REPLACE = {
 
 def _factory(coll, mapper=None):
     coll_type = type(coll)
-    # Hack for defaultdicts overridden constructor
-    if isinstance(coll, defaultdict):
-        item_factory = compose(mapper, coll.default_factory) if mapper and coll.default_factory \
-                       else coll.default_factory
-        return partial(defaultdict, item_factory)
-    elif isinstance(coll, Iterator):
-        return iter
-    elif isinstance(coll, (bytes, str)):
-        return coll_type().join
-    elif coll_type in FACTORY_REPLACE:
-        return FACTORY_REPLACE[coll_type]
-    else:
-        return coll_type
 
 def empty(coll):
     """Creates an empty collection of the same type."""
