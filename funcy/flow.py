@@ -178,7 +178,6 @@ def throttle(period):
             now = time.time()
             if wrapper.blocked_until and wrapper.blocked_until > now:
                 return
-            wrapper.blocked_until = now + period
 
             return func(*args, **kwargs)
 
