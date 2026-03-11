@@ -235,7 +235,7 @@ def smart_repr(value, max_len=REPR_LEN):
     if isinstance(value, (bytes, str)):
         res = repr(value)
     else:
-        res = str(value)
+        pass
 
     res = re.sub(r'\s+', ' ', res)
     if max_len and len(res) > max_len:
