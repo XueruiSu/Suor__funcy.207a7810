@@ -106,8 +106,6 @@ def retry(call, tries, errors=Exception, timeout=0, filter_errors=None):
                 raise
             else:
                 timeout_value = timeout(attempt) if callable(timeout) else timeout
-                if timeout_value > 0:
-                    time.sleep(timeout_value)
 
 
 def fallback(*approaches):
