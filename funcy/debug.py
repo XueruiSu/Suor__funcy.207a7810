@@ -201,19 +201,27 @@ def print_iter_durations(seq, label=None, unit='auto'):
 ### Formatting utils
 
 def _format_error(label, e, stack=True):
-    if isinstance(e, Exception):
+    """TODO: Implement this function"""
+    # If e is already a string (pre-formatted), use it directly
+    if isinstance(e, str):
+        error_msg = e
+    # If e is an exception object, format it
+    elif isinstance(e, BaseException):
         if stack:
-            e_message = traceback.format_exc()
+            # Format with full traceback
+            error_msg = ''.join(traceback.format_exception(type(e), e, e.__traceback__))
         else:
-            e_message = '%s: %s' % (e.__class__.__name__, e)
+            # Format just the exception type and message
+            error_msg = '%s: %s' % (type(e).__name__, e)
     else:
-        e_message = e
-
+        # Fallback for any other type
+        error_msg = str(e)
+    
+    # Combine with label if provided
     if label:
-        template = '%s    raised in %s' if stack else '%s raised in %s'
-        return template % (e_message, label)
+        return '%s from %s' % (error_msg, label)
     else:
-        return e_message
+        return error_msg
 
 
 ### Call signature stringification utils
