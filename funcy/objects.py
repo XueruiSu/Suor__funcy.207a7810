@@ -94,9 +94,10 @@ class LazyObject(object):
         self.__dict__['_init'] = init
 
     def _setup(self):
-        obj = self._init()
-        object.__setattr__(self, '__class__', obj.__class__)
-        object.__setattr__(self, '__dict__', obj.__dict__)
+        """TODO: Implement this function"""
+        init = self.__dict__.pop('_init')
+        obj = init()
+        self.__dict__.update(obj.__dict__)
 
     def __getattr__(self, name):
         self._setup()
