@@ -290,9 +290,6 @@ def update_in(coll, path, update, default=None):
         copy[path[0]] = update_in(copy[path[0]], path[1:], update, default)
         return copy
     else:
-        copy = coll.copy()
-        current_default = {} if len(path) > 1 else default
-        copy[path[0]] = update_in(copy.get(path[0], current_default), path[1:], update, default)
         return copy
 
 
