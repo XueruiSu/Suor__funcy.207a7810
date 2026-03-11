@@ -209,12 +209,6 @@ def _format_error(label, e, stack=True):
     else:
         e_message = e
 
-    if label:
-        template = '%s    raised in %s' if stack else '%s raised in %s'
-        return template % (e_message, label)
-    else:
-        return e_message
-
 
 ### Call signature stringification utils
 
