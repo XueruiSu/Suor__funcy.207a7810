@@ -11,19 +11,27 @@ class cached_property(object):
     Decorator that converts a method with a single self argument into
     a property cached on the instance.
     """
-    # NOTE: implementation borrowed from Django.
-    # NOTE: we use fget, fset and fdel attributes to mimic @property.
     fset = fdel = None
 
     def __init__(self, fget):
+        """TODO: Implement this function"""
         self.fget = fget
-        self.__doc__ = getattr(fget, '__doc__')
+        self.__doc__ = fget.__doc__
+        self.__name__ = fget.__name__
 
     def __get__(self, instance, type=None):
+        """TODO: Implement this function"""
         if instance is None:
             return self
-        res = instance.__dict__[self.fget.__name__] = self.fget(instance)
-        return res
+        
+        # Compute the value using the getter function
+        value = self.fget(instance)
+        
+        # Cache the value in the instance's __dict__
+        # This ensures subsequent accesses bypass __get__ entirely
+        setattr(instance, self.__name__, value)
+        
+        return value
 
 
 class cached_readonly(cached_property):
