@@ -224,10 +224,6 @@ def once_per(*argnames):
                     done, add = done_set, done_set.add
                 else:
                     done, add = done_list, done_list.append
-
-                if values not in done:
-                    add(values)
-                    return func(*args, **kwargs)
         return wrapper
     return once
 
