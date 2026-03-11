@@ -117,11 +117,6 @@ def arggetter(func, _cache={}):
     n = code.co_argcount
     kwonlynames = code.co_varnames[n:n + code.co_kwonlyargcount]
     n += code.co_kwonlyargcount
-    # TODO: remove this check once we drop Python 3.7
-    if hasattr(code, 'co_posonlyargcount'):
-        kwnames = posnames[code.co_posonlyargcount:] + kwonlynames
-    else:
-        kwnames = posnames + kwonlynames
 
     varposname = varkwname = None
     if code.co_flags & inspect.CO_VARARGS:
@@ -135,8 +130,6 @@ def arggetter(func, _cache={}):
     defaults = {}
     if original.__defaults__:
         defaults.update(zip(posnames[-len(original.__defaults__):], original.__defaults__))
-    if original.__kwdefaults__:
-        defaults.update(original.__kwdefaults__)
 
     def get_arg(name, args, kwargs):
         if name not in allnames:
@@ -145,16 +138,6 @@ def arggetter(func, _cache={}):
         index = indexes.get(name)
         if index is not None and index < len(args):
             return args[index]
-        elif name in kwargs and name in kwnames:
-            return kwargs[name]
-        elif name == varposname:
-            return args[len(posnames):]
-        elif name == varkwname:
-            return omit(kwargs, kwnames)
-        elif name in defaults:
-            return defaults[name]
-        else:
-            raise TypeError("%s() missing required argument: '%s'" % (func.__name__, name))
 
     _cache[func] = get_arg
     return get_arg
