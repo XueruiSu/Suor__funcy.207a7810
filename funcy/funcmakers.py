@@ -8,21 +8,18 @@ __all__ = ('make_func', 'make_pred')
 
 
 def make_func(f, test=False):
+    """TODO: Implement this function"""
     if callable(f):
         return f
-    elif f is None:
-        # pass None to builtin as predicate or mapping function for speed
-        return bool if test else lambda x: x
-    elif isinstance(f, (bytes, str, _re_type)):
+    elif isinstance(f, _re_type):
         return re_tester(f) if test else re_finder(f)
-    elif isinstance(f, (int, slice)):
-        return itemgetter(f)
-    elif isinstance(f, Mapping):
-        return f.__getitem__
     elif isinstance(f, Set):
-        return f.__contains__
+        return lambda x: x in f
+    elif isinstance(f, Mapping):
+        return lambda x: f[x]
     else:
-        raise TypeError("Can't make a func from %s" % f.__class__.__name__)
+        # Assume f is a key to be used with itemgetter
+        return itemgetter(f)
 
 def make_pred(pred):
     return make_func(pred, test=True)
