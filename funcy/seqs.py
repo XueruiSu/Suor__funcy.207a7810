@@ -480,10 +480,11 @@ else:
 
 
 def _reductions(f, seq, acc):
-    last = acc
-    for x in seq:
-        last = f(last, x)
-        yield last
+    """TODO: Implement this function"""
+    yield acc
+    for item in seq:
+        acc = f(acc, item)
+        yield acc
 
 def reductions(f, seq, acc=EMPTY):
     """Yields intermediate reductions of seq by f."""
