@@ -88,20 +88,33 @@ class LazyObject(object):
     A simplistic lazy init object.
     Rewrites itself when any attribute is accessed.
     """
-    # NOTE: we can add lots of magic methods here to intercept on more events,
-    #       this is postponed. As well as metaclass to support isinstance() check.
+
     def __init__(self, init):
-        self.__dict__['_init'] = init
+        """TODO: Implement this function"""
+        object.__setattr__(self, '_wrapped_init', init)
 
     def _setup(self):
-        obj = self._init()
-        object.__setattr__(self, '__class__', obj.__class__)
+        """TODO: Implement this function"""
+        init = object.__getattribute__(self, '_wrapped_init')
+        obj = init()
         object.__setattr__(self, '__dict__', obj.__dict__)
+        object.__setattr__(self, '__class__', obj.__class__)
 
     def __getattr__(self, name):
-        self._setup()
-        return getattr(self, name)
+        """TODO: Implement this function"""
+        # Check if we still have _wrapped_init (haven't been set up yet)
+        if '_wrapped_init' in object.__getattribute__(self, '__dict__'):
+            self._setup()
+        return getattr(object.__getattribute__(self, '__dict__'), name)
 
     def __setattr__(self, name, value):
-        self._setup()
-        return setattr(self, name, value)
+        """TODO: Implement this function"""
+        # If we still have _wrapped_init, we need to setup first
+        if '_wrapped_init' in object.__getattribute__(self, '__dict__'):
+            if name == '_wrapped_init':
+                object.__setattr__(self, name, value)
+            else:
+                self._setup()
+                setattr(self, name, value)
+        else:
+            object.__setattr__(self, name, value)
