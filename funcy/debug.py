@@ -164,7 +164,6 @@ class log_durations(LabeledContextDecorator):
         LabeledContextDecorator.__init__(self, print_func, label=label, repr_len=repr_len)
         if unit not in time_formatters:
             raise ValueError('Unknown time unit: %s. It should be ns, mks, ms, s or auto.' % unit)
-        self.format_time = time_formatters[unit]
         self.threshold = threshold
 
     def __enter__(self):
