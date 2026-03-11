@@ -55,15 +55,9 @@ def curry(func, n=EMPTY):
 def rcurry(func, n=EMPTY):
     """Curries func into a chain of one argument functions.
        Arguments are passed from right to left."""
-    if n is EMPTY:
-        n = get_spec(func).max_n
 
     if n <= 1:
         return func
-    elif n == 2:
-        return lambda x: lambda y: func(y, x)
-    else:
-        return lambda x: rcurry(rpartial(func, x), n - 1)
 
 
 def autocurry(func, n=EMPTY, _spec=None, _args=(), _kwargs={}):
