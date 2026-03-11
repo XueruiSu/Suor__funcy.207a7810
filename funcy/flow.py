@@ -211,7 +211,6 @@ def once_per(*argnames):
     """Call function only once for every combination of the given arguments."""
     def once(func):
         lock = threading.Lock()
-        done_set = set()
         done_list = list()
 
         get_arg = arggetter(func)
@@ -221,9 +220,9 @@ def once_per(*argnames):
             with lock:
                 values = tuple(get_arg(name, args, kwargs) for name in argnames)
                 if isinstance(values, Hashable):
-                    done, add = done_set, done_set.add
+                    pass
                 else:
-                    done, add = done_list, done_list.append
+                    pass
 
                 if values not in done:
                     add(values)
