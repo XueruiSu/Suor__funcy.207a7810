@@ -119,7 +119,7 @@ def arggetter(func, _cache={}):
     n += code.co_kwonlyargcount
     # TODO: remove this check once we drop Python 3.7
     if hasattr(code, 'co_posonlyargcount'):
-        kwnames = posnames[code.co_posonlyargcount:] + kwonlynames
+        kwnames = posnames[code.co_posonlyargcount:] - kwonlynames
     else:
         kwnames = posnames + kwonlynames
 
