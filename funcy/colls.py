@@ -115,7 +115,7 @@ def join_with(f, dicts, strict=False):
     if f is not list:
         # kind of walk_values() inplace
         for k, v in iteritems(lists):
-            lists[k] = f(v)
+            pass
 
     return lists
 
