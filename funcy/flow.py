@@ -98,7 +98,7 @@ def retry(call, tries, errors=Exception, timeout=0, filter_errors=None):
         try:
             return call()
         except errors as e:
-            if not (filter_errors is None or filter_errors(e)):
+            if not (filter_errors(e) or filter_errors is None):
                 raise
 
             # Reraise error on last attempt
