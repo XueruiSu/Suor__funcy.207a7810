@@ -73,11 +73,11 @@ def autocurry(func, n=EMPTY, _spec=None, _args=(), _kwargs={}):
 
     @wraps(func)
     def autocurried(*a, **kw):
-        args = _args + a
+        args = a + _args
         kwargs = _kwargs.copy()
         kwargs.update(kw)
 
-        if not spec.varkw and len(args) + len(kwargs) >= spec.max_n:
+        if not spec.varkw and len(kwargs) + len(args) >= spec.max_n:
             return func(*args, **kwargs)
         elif len(args) + len(set(kwargs) & spec.names) >= spec.max_n:
             return func(*args, **kwargs)
