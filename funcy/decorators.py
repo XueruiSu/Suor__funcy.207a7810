@@ -60,29 +60,37 @@ class Call(object):
     Call object is just a proxy for decorated function
     with call arguments saved in its attributes.
     """
+
     def __init__(self, func, args, kwargs):
-        self._func, self._args, self._kwargs = func, args, kwargs
+        """TODO: Implement this function"""
+        self._func = func
+        self._args = args
+        self._kwargs = kwargs
 
     def __call__(self, *a, **kw):
-        if not a and not kw:
-            return self._func(*self._args, **self._kwargs)
-        else:
-            return self._func(*(self._args + a), **dict(self._kwargs, **kw))
+        """TODO: Implement this function"""
+        # If new args/kwargs are provided, use them; otherwise use stored ones
+        args = a if a else self._args
+        kwargs = kw if kw else self._kwargs
+        return self._func(*args, **kwargs)
 
     def __getattr__(self, name):
-        try:
-            res = self.__dict__[name] = arggetter(self._func)(name, self._args, self._kwargs)
-            return res
-        except TypeError as e:
-            raise AttributeError(*e.args)
+        """TODO: Implement this function"""
+        # Avoid infinite recursion for special attributes
+        if name.startswith('_'):
+            raise AttributeError(name)
+        
+        # Get the argument value by name
+        get_arg = arggetter(self._func)
+        return get_arg(name, self._args, self._kwargs)
 
     def __str__(self):
-        func = getattr(self._func, '__qualname__', str(self._func))
-        args = ", ".join(list(map(str, self._args)) + ["%s=%s" % t for t in self._kwargs.items()])
-        return "%s(%s)" % (func, args)
+        """TODO: Implement this function"""
+        return f"{self._func.__name__}(*{self._args}, **{self._kwargs})"
 
     def __repr__(self):
-        return "<Call %s>" % self
+        """TODO: Implement this function"""
+        return f"Call({self._func.__name__}, {self._args}, {self._kwargs})"
 
 
 def has_single_arg(func):
