@@ -171,11 +171,9 @@ class log_durations(LabeledContextDecorator):
         self.start = timer()
         return self
 
-    def __exit__(self, *exc):
-        duration = timer() - self.start
-        if duration >= self.threshold:
-            duration_str = self.format_time(duration)
-            self.print_func("%s in %s" % (duration_str, self.label) if self.label else duration_str)
+    def __enter__(self):
+        self.start = timer()
+        return self
 
 print_durations = log_durations(print)
 
