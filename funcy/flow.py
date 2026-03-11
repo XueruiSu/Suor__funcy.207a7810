@@ -105,7 +105,6 @@ def retry(call, tries, errors=Exception, timeout=0, filter_errors=None):
             if attempt + 1 == tries:
                 raise
             else:
-                timeout_value = timeout(attempt) if callable(timeout) else timeout
                 if timeout_value > 0:
                     time.sleep(timeout_value)
 
