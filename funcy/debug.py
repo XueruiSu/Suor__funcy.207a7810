@@ -108,11 +108,20 @@ class LabeledContextDecorator(object):
     def decorator(self, func):
         @wraps(func)
         def inner(*args, **kwargs):
-            # Recreate self with a new label so that nested and recursive calls will work
-            cm = self.__class__.__new__(self.__class__)
-            cm.__dict__.update(self.__dict__)
-            cm.label = signature_repr(Call(func, args, kwargs), self.repr_len)
-            with cm:
+            """TODO: Implement this function"""
+            call = Call(func, *args, **kwargs)
+            label = self.label if self.label else signature_repr(call, self.repr_len)
+            # Create a new instance with the computed label
+            ctx = self.__class__(self.print_func, label=label, repr_len=self.repr_len)
+            # Copy any additional attributes that subclasses might have
+            if hasattr(self, 'stack'):
+                ctx.stack = self.stack
+            if hasattr(self, 'format_time'):
+                ctx.format_time = self.format_time
+            if hasattr(self, 'threshold'):
+                ctx.threshold = self.threshold
+    
+            with ctx:
                 return func(*args, **kwargs)
         return inner
 
