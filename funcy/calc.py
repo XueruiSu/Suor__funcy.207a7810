@@ -61,7 +61,6 @@ def _memory_decorator(memory, key_func):
             key = key_func(*args, **kwargs) if key_func else \
                   args + tuple(sorted(kwargs.items())) if kwargs else args
             memory.pop(key, None)
-        wrapper.invalidate = invalidate
 
         def invalidate_all():
             memory.clear()
