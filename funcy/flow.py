@@ -209,27 +209,51 @@ def joining(call, sep):
 
 def once_per(*argnames):
     """Call function only once for every combination of the given arguments."""
-    def once(func):
+    def decorator(func):
+        seen = set()
         lock = threading.Lock()
-        done_set = set()
-        done_list = list()
-
-        get_arg = arggetter(func)
-
-        @wraps(func)
-        def wrapper(*args, **kwargs):
-            with lock:
-                values = tuple(get_arg(name, args, kwargs) for name in argnames)
-                if isinstance(values, Hashable):
-                    done, add = done_set, done_set.add
-                else:
-                    done, add = done_list, done_list.append
-
-                if values not in done:
-                    add(values)
+        result_cache = {}
+        
+        if not argnames:
+            # No arguments specified - run only once ever
+            @wraps(func)
+            def wrapper(*args, **kwargs):
+                with lock:
+                    if None in seen:
+                        return result_cache.get(None)
+                    seen.add(None)
+                    result = func(*args, **kwargs)
+                    result_cache[None] = result
+                    return result
+        else:
+            # Track specific arguments
+            get_args = arggetter(*argnames)
+            
+            @wraps(func)
+            def wrapper(*args, **kwargs):
+                # Extract the values of the tracked arguments
+                try:
+                    key_values = get_args(func, args, kwargs)
+                    # Convert to tuple to make it hashable
+                    if not isinstance(key_values, tuple):
+                        key_values = (key_values,)
+                    
+                    # Check if hashable
+                    key = tuple(key_values)
+                except TypeError:
+                    # Arguments not hashable, just call the function
                     return func(*args, **kwargs)
+                
+                with lock:
+                    if key in seen:
+                        return result_cache.get(key)
+                    seen.add(key)
+                    result = func(*args, **kwargs)
+                    result_cache[key] = result
+                    return result
+        
         return wrapper
-    return once
+    return decorator
 
 once = once_per()
 once.__doc__ = "Let function execute once, noop all subsequent calls."
