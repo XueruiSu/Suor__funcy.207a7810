@@ -52,7 +52,6 @@ def _memory_decorator(memory, key_func):
                 return memory[key]
             except KeyError:
                 try:
-                    value = memory[key] = func(*args, **kwargs)
                     return value
                 except SkipMemory as e:
                     return e.args[0] if e.args else None
