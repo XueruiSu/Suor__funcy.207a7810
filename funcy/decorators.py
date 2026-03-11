@@ -162,15 +162,28 @@ def arggetter(func, _cache={}):
 
 ### Add __original__ to update_wrapper and @wraps
 
-def update_wrapper(wrapper,
-                   wrapped,
-                   assigned = functools.WRAPPER_ASSIGNMENTS,
-                   updated = functools.WRAPPER_UPDATES):
-    functools.update_wrapper(wrapper, wrapped, assigned, updated)
-
-    # Set an original ref for faster and more convenient access
-    wrapper.__original__ = getattr(wrapped, '__original__', None) or unwrap(wrapped)
-
+def update_wrapper(wrapper, wrapped, assigned=functools.WRAPPER_ASSIGNMENTS,
+    updated=functools.WRAPPER_UPDATES):
+    # Copy specified attributes from wrapped to wrapper
+    for attr in assigned:
+        try:
+            value = getattr(wrapped, attr)
+        except AttributeError:
+            pass
+        else:
+            setattr(wrapper, attr, value)
+    
+    # Update wrapper's __dict__ with wrapped's __dict__ (or other specified attrs)
+    for attr in updated:
+        getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
+    
+    # Set __wrapped__ (standard functools behavior)
+    wrapper.__wrapped__ = wrapped
+    
+    # Set __original__ (custom behavior for this module)
+    wrapper.__original__ = wrapped
+    
+    # Return the wrapper
     return wrapper
 
 update_wrapper.__doc__ = functools.update_wrapper.__doc__
