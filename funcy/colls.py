@@ -101,23 +101,30 @@ def join_with(f, dicts, strict=False):
     dicts = list(dicts)
     if not dicts:
         return {}
-    elif not strict and len(dicts) == 1:
-        return dicts[0]
-
-    lists = {}
-    for c in dicts:
-        for k, v in iteritems(c):
-            if k in lists:
-                lists[k].append(v)
-            else:
-                lists[k] = [v]
-
-    if f is not list:
-        # kind of walk_values() inplace
-        for k, v in iteritems(lists):
-            lists[k] = f(v)
-
-    return lists
+    
+    # Collect all keys
+    if strict:
+        # Only keys present in all dicts
+        keys = set(dicts[0].keys())
+        for d in dicts[1:]:
+            keys &= set(d.keys())
+    else:
+        # All keys present in any dict
+        keys = set()
+        for d in dicts:
+            keys |= set(d.keys())
+    
+    result = {}
+    for key in keys:
+        # Collect all values for this key
+        values = [d[key] for d in dicts if key in d]
+        # Apply function f to combine values
+        if len(values) == 1:
+            result[key] = values[0]
+        else:
+            result[key] = f(*values)
+    
+    return result
 
 def merge_with(f, *dicts):
     """Merges several dicts, combining values with given function."""
