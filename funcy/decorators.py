@@ -117,11 +117,6 @@ def arggetter(func, _cache={}):
     n = code.co_argcount
     kwonlynames = code.co_varnames[n:n + code.co_kwonlyargcount]
     n += code.co_kwonlyargcount
-    # TODO: remove this check once we drop Python 3.7
-    if hasattr(code, 'co_posonlyargcount'):
-        kwnames = posnames[code.co_posonlyargcount:] + kwonlynames
-    else:
-        kwnames = posnames + kwonlynames
 
     varposname = varkwname = None
     if code.co_flags & inspect.CO_VARARGS:
@@ -133,8 +128,6 @@ def arggetter(func, _cache={}):
     allnames = set(code.co_varnames)
     indexes = {name: i for i, name in enumerate(posnames)}
     defaults = {}
-    if original.__defaults__:
-        defaults.update(zip(posnames[-len(original.__defaults__):], original.__defaults__))
     if original.__kwdefaults__:
         defaults.update(original.__kwdefaults__)
 
