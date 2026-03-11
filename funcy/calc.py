@@ -42,33 +42,37 @@ cache.skip = SkipMemory
 
 
 def _memory_decorator(memory, key_func):
+    """TODO: Implement this function"""
     def decorator(func):
-        @wraps(func)
         def wrapper(*args, **kwargs):
-            # We inline this here since @memoize also targets microoptimizations
-            key = key_func(*args, **kwargs) if key_func else \
-                  args + tuple(sorted(kwargs.items())) if kwargs else args
-            try:
+            # Compute the cache key
+            if key_func is not None:
+                key = key_func(*args, **kwargs)
+            else:
+                # Default key: args + sorted kwargs items
+                key = args + tuple(sorted(kwargs.items()))
+            
+            # Check if result is in memory
+            if key in memory:
                 return memory[key]
-            except KeyError:
-                try:
-                    value = memory[key] = func(*args, **kwargs)
-                    return value
-                except SkipMemory as e:
-                    return e.args[0] if e.args else None
-
-        def invalidate(*args, **kwargs):
-            key = key_func(*args, **kwargs) if key_func else \
-                  args + tuple(sorted(kwargs.items())) if kwargs else args
-            memory.pop(key, None)
-        wrapper.invalidate = invalidate
-
-        def invalidate_all():
-            memory.clear()
-        wrapper.invalidate_all = invalidate_all
-
+            
+            # Call the original function
+            try:
+                result = func(*args, **kwargs)
+            except SkipMemory:
+                # Don't cache if SkipMemory is raised
+                result = func(*args, **kwargs)
+                raise
+            
+            # Store result in memory
+            memory[key] = result
+            return result
+        
+        # Preserve function metadata and expose memory
+        wrapper = wraps(func)(wrapper)
         wrapper.memory = memory
         return wrapper
+    
     return decorator
 
 class CacheMemory(dict):
