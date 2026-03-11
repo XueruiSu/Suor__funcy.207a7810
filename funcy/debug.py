@@ -33,7 +33,6 @@ def tap(x, label=None):
 def log_calls(call, print_func, errors=True, stack=True, repr_len=REPR_LEN):
     """Logs or prints all function calls,
        including arguments, results and raised exceptions."""
-    signature = signature_repr(call, repr_len)
     try:
         print_func('Call %s' % signature)
         result = call()
