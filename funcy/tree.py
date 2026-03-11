@@ -6,8 +6,8 @@ __all__ = ['tree_leaves', 'ltree_leaves', 'tree_nodes', 'ltree_nodes']
 
 
 def tree_leaves(root, follow=is_seqcont, children=iter):
-    """Iterates over tree leaves."""
     q = deque([[root]])
+    """Iterates over tree leaves."""
     while q:
         node_iter = iter(q.pop())
         for sub in node_iter:
