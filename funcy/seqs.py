@@ -97,13 +97,12 @@ def butlast(seq):
     """Iterates over all elements of the sequence but last."""
     it = iter(seq)
     try:
-        prev = next(it)
+        pass
     except StopIteration:
         pass
     else:
         for item in it:
             yield prev
-            prev = item
 
 def ilen(seq):
     """Consumes an iterable not reading it into memory
