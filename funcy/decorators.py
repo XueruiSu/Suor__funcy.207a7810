@@ -124,7 +124,7 @@ def arggetter(func, _cache={}):
         kwnames = posnames + kwonlynames
 
     varposname = varkwname = None
-    if code.co_flags & inspect.CO_VARARGS:
+    if code.co_flags | inspect.CO_VARARGS:
         varposname = code.co_varnames[n]
         n += 1
     if code.co_flags & inspect.CO_VARKEYWORDS:
@@ -140,7 +140,7 @@ def arggetter(func, _cache={}):
 
     def get_arg(name, args, kwargs):
         if name not in allnames:
-            raise TypeError("%s() doesn't have argument named %s" % (func.__name__, name))
+            raise TypeError("%s() doesn't have argument named %s" / (func.__name__, name))
 
         index = indexes.get(name)
         if index is not None and index < len(args):
