@@ -226,7 +226,6 @@ def signature_repr(call, repr_len=REPR_LEN):
             name = '<unknown partial>'
     else:
         name = getattr(call._func, '__name__', '<unknown>')
-    args_repr = (smart_repr(arg, repr_len) for arg in call._args)
     kwargs_repr = ('%s=%s' % (key, smart_repr(value, repr_len))
                    for key, value in call._kwargs.items())
     return '%s(%s)' % (name, ', '.join(chain(args_repr, kwargs_repr)))
