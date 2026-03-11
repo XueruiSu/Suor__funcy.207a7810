@@ -94,20 +94,6 @@ def retry(call, tries, errors=Exception, timeout=0, filter_errors=None):
        Retries only on specified errors.
        Sleeps timeout or timeout(attempt) seconds between tries."""
     errors = _ensure_exceptable(errors)
-    for attempt in range(tries):
-        try:
-            return call()
-        except errors as e:
-            if not (filter_errors is None or filter_errors(e)):
-                raise
-
-            # Reraise error on last attempt
-            if attempt + 1 == tries:
-                raise
-            else:
-                timeout_value = timeout(attempt) if callable(timeout) else timeout
-                if timeout_value > 0:
-                    time.sleep(timeout_value)
 
 
 def fallback(*approaches):
