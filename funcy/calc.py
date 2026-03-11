@@ -102,42 +102,51 @@ class CacheMemory(dict):
 
 
 def _make_lookuper(silent):
-    def make_lookuper(func):
-        """
-        Creates a single argument function looking up result in a memory.
+    def _make_lookuper(silent):
+        def make_lookuper(func):
+            """
+            Creates a single argument function looking up result in a memory.
 
-        Decorated function is called once on first lookup and should return all available
-        arg-value pairs.
+            Decorated function is called once on first lookup and should return all available
+            arg-value pairs.
 
-        Resulting function will raise LookupError when using @make_lookuper
-        or simply return None when using @silent_lookuper.
-        """
-        has_args, has_keys = has_arg_types(func)
-        assert not has_keys, \
-            'Lookup table building function should not have keyword arguments'
-
-        if has_args:
-            @memoize
-            def wrapper(*args):
-                f = lambda: func(*args)
-                f.__name__ = '%s(%s)' % (func.__name__, ', '.join(map(str, args)))
-                return make_lookuper(f)
-        else:
+            Resulting function will raise LookupError when using @make_lookuper
+            or simply return None when using @silent_lookuper.
+            """
             memory = {}
-
+            initialized = [False]  # Use list to allow mutation in nested function
+        
+            @wraps(func)
             def wrapper(arg):
-                if not memory:
-                    memory[object()] = None # prevent continuos memory refilling
-                    memory.update(func())
-
-                if silent:
-                    return memory.get(arg)
-                elif arg in memory:
+                if not initialized[0]:
+                    # Call the function once to get all arg-value pairs
+                    result = func()
+                    # Store the pairs in memory
+                    if hasattr(result, 'items'):
+                        # If it's a dict-like object
+                        memory.update(result)
+                    else:
+                        # If it's an iterable of pairs
+                        memory.update(dict(result))
+                    initialized[0] = True
+            
+                # Look up the value
+                if arg in memory:
                     return memory[arg]
                 else:
-                    raise LookupError("Failed to look up %s(%s)" % (func.__name__, arg))
+                    if silent:
+                        return None
+                    else:
+                        raise LookupError(arg)
+        
+            wrapper.memory = memory
+            return wrapper
+    
+        return make_lookuper
 
-        return wraps(func)(wrapper)
+    make_lookuper = _make_lookuper(False)
+    silent_lookuper = _make_lookuper(True)
+    silent_lookuper.__name__ = 'silent_lookuper'
     return make_lookuper
 
 make_lookuper = _make_lookuper(False)
