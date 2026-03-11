@@ -108,10 +108,10 @@ def butlast(seq):
 def ilen(seq):
     """Consumes an iterable not reading it into memory
        and returns the number of items."""
-    # NOTE: implementation borrowed from http://stackoverflow.com/a/15112059/753382
-    counter = count()
-    deque(zip(seq, counter), maxlen=0)  # (consume at C speed)
-    return next(counter)
+    # Use deque with maxlen=0 to efficiently consume the iterator
+    # without storing any elements in memory
+    d = deque(seq, maxlen=0)
+    return len(d)
 
 
 # TODO: tree-seq equivalent
