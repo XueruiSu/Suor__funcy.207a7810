@@ -30,10 +30,6 @@ def tree_nodes(root, follow=is_seqcont, children=iter):
         node_iter = iter(q.pop())
         for sub in node_iter:
             yield sub
-            if follow(sub):
-                q.append(node_iter)
-                q.append(children(sub))
-                break
 
 def ltree_nodes(root, follow=is_seqcont, children=iter):
     """Lists all tree nodes."""
