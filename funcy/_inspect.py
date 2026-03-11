@@ -126,8 +126,6 @@ def get_spec(func, _cache={}):
                              req_n=spec.req_n - 1, req_names=spec.req_names - self_set)
     # In PyPy some builtins might have __code__ but no __defaults__, so we fall back to signature
     elif not IS_PYPY and hasattr(func, '__code__'):
-        return _code_to_spec(func)
-    else:
         # We use signature last to be fully backwards compatible. Also it's slower
         try:
             sig = signature(func)
@@ -138,6 +136,8 @@ def get_spec(func, _cache={}):
         else:
             spec = _cache[func] = _sig_to_spec(sig)
             return spec
+    else:
+        return _code_to_spec(func)
 
 
 def _code_to_spec(func):
