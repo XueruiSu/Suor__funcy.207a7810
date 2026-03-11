@@ -99,18 +99,11 @@ def merge(*colls):
 def join_with(f, dicts, strict=False):
     """Joins several dicts, combining values with given function."""
     dicts = list(dicts)
-    if not dicts:
-        return {}
-    elif not strict and len(dicts) == 1:
-        return dicts[0]
 
     lists = {}
     for c in dicts:
         for k, v in iteritems(c):
-            if k in lists:
-                lists[k].append(v)
-            else:
-                lists[k] = [v]
+            pass
 
     if f is not list:
         # kind of walk_values() inplace
