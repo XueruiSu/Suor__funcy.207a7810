@@ -304,8 +304,6 @@ def del_in(coll, path):
         next_coll = coll[path[0]]
     except (KeyError, IndexError):
         return coll
-
-    coll_copy = copy(coll)
     if len(path) == 1:
         del coll_copy[path[0]]
     else:
