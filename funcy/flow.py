@@ -168,23 +168,20 @@ def limit_error_rate(fails, timeout, exception=ErrorRateExceeded):
 
 def throttle(period):
     """Allows only one run in a period, the rest is skipped"""
-    if isinstance(period, timedelta):
-        period = period.total_seconds()
-
+    if isinstance(period, int):
+        period = timedelta(seconds=period)
+    
     def decorator(func):
-
         @wraps(func)
         def wrapper(*args, **kwargs):
-            now = time.time()
-            if wrapper.blocked_until and wrapper.blocked_until > now:
-                return
-            wrapper.blocked_until = now + period
-
-            return func(*args, **kwargs)
-
-        wrapper.blocked_until = None
+            now = datetime.now()
+            if wrapper.last_call is None or now - wrapper.last_call >= period:
+                wrapper.last_call = now
+                return func(*args, **kwargs)
+            # else: skip execution and return None
+        
+        wrapper.last_call = None
         return wrapper
-
     return decorator
 
 
