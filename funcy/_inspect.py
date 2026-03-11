@@ -98,46 +98,68 @@ Spec = namedtuple("Spec", "max_n names req_n req_names varkw")
 
 
 def get_spec(func, _cache={}):
-    func = getattr(func, '__original__', None) or unwrap(func)
-    try:
+    """TODO: Implement this function"""
+    # Check cache first
+    if func in _cache:
         return _cache[func]
-    except (KeyError, TypeError):
-        pass
-
-    mod = getattr(func, '__module__', None)
-    if mod in STD_MODULES or mod in ARGS and func.__name__ in ARGS[mod]:
-        _spec = ARGS[mod].get(func.__name__, '*')
-        required, _, optional = _spec.partition('-')
-        req_names = re.findall(r'\w+|\*', required)  # a list with dups of *
-        max_n = len(req_names) + len(optional)
-        req_n = len(req_names)
-        spec = Spec(max_n=max_n, names=set(), req_n=req_n, req_names=set(req_names), varkw=False)
+    
+    # Try to get spec from ARGS dictionary
+    module = getattr(func, '__module__', None)
+    name = getattr(func, '__name__', None)
+    
+    if module in ARGS and name in ARGS[module]:
+        spec_str = ARGS[module][name]
+        spec = _parse_spec(spec_str)
         _cache[func] = spec
         return spec
-    elif isinstance(func, type):
-        # __init__ inherited from builtin classes
-        objclass = getattr(func.__init__, '__objclass__', None)
-        if objclass and objclass is not func:
-            return get_spec(objclass)
-        # Introspect constructor and remove self
-        spec = get_spec(func.__init__)
-        self_set = {func.__init__.__code__.co_varnames[0]}
-        return spec._replace(max_n=spec.max_n - 1, names=spec.names - self_set,
-                             req_n=spec.req_n - 1, req_names=spec.req_names - self_set)
-    # In PyPy some builtins might have __code__ but no __defaults__, so we fall back to signature
-    elif not IS_PYPY and hasattr(func, '__code__'):
-        return _code_to_spec(func)
-    else:
-        # We use signature last to be fully backwards compatible. Also it's slower
-        try:
-            sig = signature(func)
-            # import ipdb; ipdb.set_trace()
-        except (ValueError, TypeError):
-            raise ValueError('Unable to introspect %s() arguments'
-                % (getattr(func, '__qualname__', None) or getattr(func, '__name__', func)))
-        else:
-            spec = _cache[func] = _sig_to_spec(sig)
+    
+    # Try to introspect the function
+    try:
+        unwrapped = unwrap(func)
+        code = getattr(unwrapped, '__code__', None)
+        
+        if code is not None:
+            spec = _code_to_spec(unwrapped)
+            _cache[func] = spec
             return spec
+    except (AttributeError, TypeError):
+        pass
+    
+    # Try using signature
+    try:
+        sig = signature(func)
+        spec = _sig_to_spec(sig)
+        _cache[func] = spec
+        return spec
+    except (ValueError, TypeError):
+        pass
+    
+    # Default spec: one required positional argument
+    spec = Spec(max_n=1, names=set(), req_n=1, req_names=set(), varkw=False)
+    _cache[func] = spec
+    return spec
+
+
+def _parse_spec(spec_str):
+    """Parse a spec string like 'a,b-c,d' into a Spec object"""
+    parts = spec_str.split('-')
+    required = parts[0] if parts else ''
+    optional = '-'.join(parts[1:]) if len(parts) > 1 else ''
+    
+    req_args = [arg for arg in required.split(',') if arg and arg != '*']
+    opt_args = [arg for arg in optional.split(',') if arg and arg != '*']
+    
+    req_stars = required.count('*')
+    opt_stars = optional.count('*')
+    
+    req_n = len(req_args) + req_stars
+    max_n = req_n + len(opt_args) + opt_stars
+    
+    names = set(req_args + opt_args)
+    req_names = set(req_args)
+    varkw = '**' in spec_str or optional.endswith('*') and len(optional) - len(optional.replace('*', '')) >= 2
+    
+    return Spec(max_n=max_n, names=names, req_n=req_n, req_names=req_names, varkw=varkw)
 
 
 def _code_to_spec(func):
