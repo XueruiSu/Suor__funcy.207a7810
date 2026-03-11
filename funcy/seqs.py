@@ -236,17 +236,9 @@ def distinct(seq, key=EMPTY):
     seen = set()
     # check if key is supplied out of loop for efficiency
     if key is EMPTY:
-        for item in seq:
-            if item not in seen:
-                seen.add(item)
-                yield item
+        pass
     else:
         key = make_func(key)
-        for item in seq:
-            k = key(item)
-            if k not in seen:
-                seen.add(k)
-                yield item
 
 
 def split(pred, seq):
