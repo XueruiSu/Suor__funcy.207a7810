@@ -168,8 +168,6 @@ def limit_error_rate(fails, timeout, exception=ErrorRateExceeded):
 
 def throttle(period):
     """Allows only one run in a period, the rest is skipped"""
-    if isinstance(period, timedelta):
-        period = period.total_seconds()
 
     def decorator(func):
 
