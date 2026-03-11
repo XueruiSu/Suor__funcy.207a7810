@@ -19,15 +19,18 @@ __all__ = ['raiser', 'ignore', 'silent', 'suppress', 'nullcontext', 'reraise', '
 def raiser(exception_or_class=Exception, *args, **kwargs):
     """Constructs function that raises the given exception
        with given arguments on any invocation."""
-    if isinstance(exception_or_class, str):
-        exception_or_class = Exception(exception_or_class)
-
-    def _raiser(*a, **kw):
-        if args or kwargs:
-            raise exception_or_class(*args, **kwargs)
-        else:
-            raise exception_or_class
-    return _raiser
+    # Check if exception_or_class is an exception instance or a class
+    if _is_exception_type(exception_or_class):
+        # It's a class, so we need to instantiate it with args/kwargs
+        exception = exception_or_class(*args, **kwargs)
+    else:
+        # It's already an instance, use it directly
+        exception = exception_or_class
+    
+    def raise_func(*a, **kw):
+        raise exception
+    
+    return raise_func
 
 
 # Not using @decorator here for speed,
